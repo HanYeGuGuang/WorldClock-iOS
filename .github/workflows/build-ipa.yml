@@ -25,6 +25,9 @@ jobs:
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/WorldClock.app Payload/
           zip -qr WorldClock-unsigned.ipa Payload
+      - name: Stamp version into filename (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: cp WorldClock-unsigned.ipa "WorldClock-${GITHUB_REF_NAME}-unsigned.ipa"
       - uses: actions/upload-artifact@v4
         with:
           name: WorldClock-ipa
@@ -33,7 +36,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: WorldClock-unsigned.ipa
+          files: WorldClock-${{ github.ref_name }}-unsigned.ipa
           name: ${{ github.ref_name }} 世界时钟 iOS 版（未签名 IPA）
           body: |
             由 GitHub Actions 在 macOS 上自动编译的**未签名** IPA，安装前需用 AltStore / Sideloadly 等以你自己的 Apple ID 重签。
