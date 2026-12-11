@@ -3,6 +3,9 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
+    tags: ['v*']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -26,3 +29,14 @@ jobs:
         with:
           name: WorldClock-ipa
           path: WorldClock-unsigned.ipa
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: WorldClock-unsigned.ipa
+          name: ${{ github.ref_name }} 世界时钟 iOS 版（未签名 IPA）
+          body: |
+            由 GitHub Actions 在 macOS 上自动编译的**未签名** IPA，安装前需用 AltStore / Sideloadly 等以你自己的 Apple ID 重签。
+            自签证书 7 天有效，到期重新签名即可。
+          draft: false
+          prerelease: false
